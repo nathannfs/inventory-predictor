@@ -1,0 +1,39 @@
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+export default function AuthPage() {
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-16">
+      <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-semibold text-foreground">Acesse</h1>
+          <p className="text-sm text-muted-foreground">
+            Entrar com email para acessar a area privada.
+          </p>
+        </div>
+        <form className="mt-6 flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" placeholder="voce@empresa.com" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="password">Senha</Label>
+            <Input id="password" type="password" placeholder="********" />
+          </div>
+          <Button type="submit">Entrar</Button>
+        </form>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Ainda nao tem conta?{" "}
+          <Link
+            className="text-primary underline-offset-4 hover:underline"
+            href="/sign-up"
+          >
+            Criar conta
+          </Link>
+        </p>
+      </div>
+    </main>
+  )
+}
