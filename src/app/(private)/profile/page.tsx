@@ -8,11 +8,11 @@ const profile = {
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto flex w-full flex-col gap-6">
+    <div className="container mx-auto space-y-6">
       <div className="space-y-1">
         <h1 className="text-3xl font-semibold text-foreground">Perfil</h1>
         <p className="text-muted-foreground">
-          Informacoes basicas da sua conta.
+          Informações básicas da sua conta.
         </p>
       </div>
 

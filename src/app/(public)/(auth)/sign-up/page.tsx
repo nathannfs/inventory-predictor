@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PasswordInput } from "@/components/ui/password-input"
 
 export default function SignUpPage() {
   return (
@@ -26,7 +27,7 @@ export default function SignUpPage() {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="password">Senha</Label>
-            <Input id="password" type="password" placeholder="********" />
+            <PasswordInput id="password" placeholder="********" />
           </div>
           <Button type="submit">Criar conta</Button>
         </form>
@@ -35,6 +36,7 @@ export default function SignUpPage() {
           <Link
             className="text-primary underline-offset-4 hover:underline"
             href="/sign-in"
+            prefetch
           >
             Entrar
           </Link>

@@ -150,6 +150,7 @@ export function PrivateShell({ children }: { children: ReactNode }) {
           collapsed && "justify-center",
         )}
         aria-label={item.label}
+        prefetch
       >
         {Icon && <Icon className="h-4 w-4 shrink-0" />}
         <span className={cn("truncate", collapsed && "sr-only")}>

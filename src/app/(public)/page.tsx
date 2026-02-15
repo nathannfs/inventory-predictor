@@ -49,7 +49,9 @@ export default function PublicHomePage() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Button asChild variant="outline" size="sm">
-            <Link href="/sign-in">Entrar</Link>
+            <Link href="/sign-in" prefetch>
+              Entrar
+            </Link>
           </Button>
         </div>
       </header>
@@ -68,10 +70,14 @@ export default function PublicHomePage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/sign-up">Comecar agora</Link>
+              <Link href="/sign-up" prefetch>
+                Comecar agora
+              </Link>
             </Button>
             <Button asChild variant="ghost" size="lg">
-              <Link href="/docs">Ver documentacao</Link>
+              <Link href="/docs" prefetch>
+                Ver documentacao
+              </Link>
             </Button>
           </div>
         </div>
