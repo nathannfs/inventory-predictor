@@ -1,16 +1,16 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-export default function PrivateHomePage() {
+export default function DashboardPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-6 py-16">
+    <div className="mx-auto flex w-full flex-col gap-6">
       <div className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground">
           Este e o espaco para as rotas privadas autenticadas.
         </p>
       </div>
-      <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="rounded-md border border-border bg-card p-6">
         <p className="text-sm text-muted-foreground">
           Configure sua autenticacao e redirecione usuarios autenticados para
           aqui.
@@ -21,6 +21,6 @@ export default function PrivateHomePage() {
           </Button>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

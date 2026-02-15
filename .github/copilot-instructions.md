@@ -36,8 +36,7 @@ src/features/[nome-da-feature]/
 **Template e Exemplo Completo:**
 
 - Template: `src/features/_template/` - Use como base para novas features
-- Exemplo: `src/features/products/` - Feature completa para referência
-- Página exemplo: `src/app/(private)/products/page.tsx`
+- Página exemplo: `src/app/(private)/example/page.tsx` - Demonstra como usar o template
 
 ### Outros Diretórios Importantes
 

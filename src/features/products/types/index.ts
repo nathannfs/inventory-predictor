@@ -1,9 +1,13 @@
-import type { Database } from "@/lib/supabase/types"
+/**
+ * Product Types
+ *
+ * Em produção, estes tipos devem estender os tipos do Supabase:
+ *
+ * import type { Database } from "@/lib/supabase/types"
+ * type ProductRow = Database["public"]["Tables"]["products"]["Row"]
+ * export interface Product extends ProductRow { ... }
+ */
 
-// Tipo base do Supabase (quando você gerar os tipos reais, vai ficar assim)
-type ProductRow = Database["public"]["Tables"]["products"]["Row"]
-
-// Para este exemplo, vamos definir manualmente pois não temos banco ainda
 export interface Product {
   id: string
   name: string
@@ -13,10 +17,4 @@ export interface Product {
   phone: string
   created_at: string
   updated_at: string
-  user_id: string
 }
-
-// Se você tivesse tipos do Supabase, faria assim:
-// export interface Product extends ProductRow {
-//   // Adicione campos extras ou redefina se necessário
-// }

@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-export default function AuthPage() {
+export default function SignInPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-16">
-      <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <div className="rounded-md border border-border bg-card p-8 shadow-sm">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold text-foreground">Acesse</h1>
           <p className="text-sm text-muted-foreground">
@@ -24,8 +24,8 @@ export default function AuthPage() {
           </div>
           <Button type="submit">Entrar</Button>
         </form>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Ainda nao tem conta?{" "}
+        <p className="mt-4 text-sm text-muted-foreground text-center">
+          Ainda não tem conta?{" "}
           <Link
             className="text-primary underline-offset-4 hover:underline"
             href="/sign-up"

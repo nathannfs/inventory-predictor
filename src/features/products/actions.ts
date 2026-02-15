@@ -1,41 +1,44 @@
 "use server"
 
-import { createSupabaseServerClient } from "@/lib/supabase/server"
 import type { CreateProductInput, UpdateProductInput } from "./schema"
 import { createProductSchema, updateProductSchema } from "./schema"
+import type { Product } from "./types"
 
-export async function createProductAction(input: CreateProductInput) {
+/**
+ * MOCK Server Actions
+ *
+ * Estas actions simulam operações com o banco de dados.
+ * Em produção, substitua por chamadas reais ao Supabase:
+ *
+ * const supabase = await createSupabaseServerClient()
+ * const { data: { user } } = await supabase.auth.getUser()
+ * const { data, error } = await supabase.from("products").insert(...)
+ */
+
+// Simula delay de rede
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export async function createProductAction(
+  input: CreateProductInput,
+): Promise<
+  { success: true; data: Product } | { success: false; error: string }
+> {
   try {
     // Validação com Zod
     const validated = createProductSchema.parse(input)
 
-    // Cliente Supabase Server-Side
-    const supabase = await createSupabaseServerClient()
+    // Simula delay de rede
+    await delay(500)
 
-    // Verifica autenticação
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) {
-      return { success: false, error: "Usuário não autenticado" }
+    // Simula criação no banco
+    const newProduct: Product = {
+      id: crypto.randomUUID(),
+      ...validated,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     }
 
-    // Insert no banco
-    const { data, error } = await supabase
-      .from("products")
-      .insert({
-        ...validated,
-        user_id: user.id,
-      })
-      .select()
-      .single()
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
-    return { success: true, data }
+    return { success: true, data: newProduct }
   } catch (error) {
     return {
       success: false,
@@ -44,35 +47,29 @@ export async function createProductAction(input: CreateProductInput) {
   }
 }
 
-export async function updateProductAction(input: UpdateProductInput) {
+export async function updateProductAction(
+  input: UpdateProductInput,
+): Promise<
+  { success: true; data: Product } | { success: false; error: string }
+> {
   try {
     const validated = updateProductSchema.parse(input)
 
-    const supabase = await createSupabaseServerClient()
+    await delay(500)
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) {
-      return { success: false, error: "Usuário não autenticado" }
+    // Simula update no banco
+    const updatedProduct: Product = {
+      id: validated.id,
+      name: validated.name || "",
+      description: validated.description || "",
+      quantity: validated.quantity || 0,
+      price: validated.price || 0,
+      phone: validated.phone || "",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     }
 
-    const { id, ...updateData } = validated
-
-    const { data, error } = await supabase
-      .from("products")
-      .update(updateData)
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .select()
-      .single()
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
-    return { success: true, data }
+    return { success: true, data: updatedProduct }
   } catch (error) {
     return {
       success: false,
@@ -81,28 +78,13 @@ export async function updateProductAction(input: UpdateProductInput) {
   }
 }
 
-export async function deleteProductAction(id: string) {
+export async function deleteProductAction(
+  _id: string,
+): Promise<{ success: true } | { success: false; error: string }> {
   try {
-    const supabase = await createSupabaseServerClient()
+    await delay(500)
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) {
-      return { success: false, error: "Usuário não autenticado" }
-    }
-
-    const { error } = await supabase
-      .from("products")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", user.id)
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
+    // Simula delete no banco
     return { success: true }
   } catch (error) {
     return {

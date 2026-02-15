@@ -34,7 +34,7 @@ export default function PublicHomePage() {
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-sm font-semibold">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card text-sm font-semibold">
             TS
           </div>
           <div className="flex flex-col">
@@ -80,7 +80,7 @@ export default function PublicHomePage() {
           {highlights.map((item) => (
             <article
               key={item.title}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-card/60 p-6 shadow-sm backdrop-blur"
+              className="flex flex-col gap-3 rounded-md border border-border bg-card/60 p-6 shadow-sm backdrop-blur"
             >
               <h2 className="text-lg font-semibold text-foreground">
                 {item.title}

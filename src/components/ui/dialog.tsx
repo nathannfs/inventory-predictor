@@ -74,7 +74,7 @@ export function DialogContent({
       ref={dialogRef}
       id={dialogId}
       className={cn(
-        "w-full max-w-lg rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl",
+        "fixed left-1/2 top-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-border/80 bg-card/95 p-0 text-foreground shadow-2xl ring-1 ring-border/40 backdrop-blur",
         className,
       )}
       onClose={() => onOpenChange(false)}
@@ -95,7 +95,9 @@ export function DialogContent({
       }}
       {...props}
     >
-      <div className="flex flex-col gap-6 p-6">{children}</div>
+      <div className="flex max-h-[calc(100vh-120px)] flex-col gap-5 overflow-y-auto p-6">
+        {children}
+      </div>
     </dialog>
   )
 }
@@ -120,5 +122,17 @@ export function DialogDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p className={cn("text-sm text-muted-foreground", className)} {...props} />
+  )
+}
+
+export function DialogFooter({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("flex items-center justify-end gap-2", className)}
+      {...props}
+    />
   )
 }

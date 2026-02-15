@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/hooks/use-toast"
-import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import {
   createProductAction,
   deleteProductAction,
@@ -11,79 +10,118 @@ import {
 import type { CreateProductInput, UpdateProductInput } from "../schema"
 import type { Product } from "../types"
 
-export function useProducts() {
-  const queryClient = useQueryClient()
-  const { toast } = useToast()
-  const supabase = createSupabaseBrowserClient()
+/**
+ * Hook para gerenciar produtos com React Query
+ *
+ * Implementa:
+ * - Leitura com useQuery
+ * - Mutações com useMutation
+ * - Optimistic Updates com rollback automático
+ * - Invalidação de cache
+ */
 
-  // Leitura com React Query
+// Dados mock iniciais (em produção, vem do Supabase)
+const MOCK_PRODUCTS: Product[] = [
+  {
+    id: "1",
+    name: "Notebook Dell XPS 13",
+    description: "Notebook ultra portátil com processador Intel i7",
+    quantity: 5,
+    price: 8999.99,
+    phone: "11999887766",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    name: "Mouse Logitech MX Master 3",
+    description: "Mouse ergonômico sem fio para produtividade",
+    quantity: 15,
+    price: 599.9,
+    phone: "11988776655",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    name: "Teclado Mecânico Keychron K2",
+    description: "Teclado mecânico compacto Bluetooth",
+    quantity: 8,
+    price: 899.0,
+    phone: "11977665544",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+]
+
+export function useProducts() {
+  const { toast } = useToast()
+  const queryClient = useQueryClient()
+
+  // Leitura: busca produtos
   const query = useQuery({
     queryKey: ["products"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false })
+      // Em produção:
+      // const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false })
+      // if (error) throw error
+      // return data as Product[]
 
-      if (error) throw error
-      return data as Product[]
+      // Mock: retorna dados estáticos
+      return MOCK_PRODUCTS
     },
   })
 
-  // Mutation de criação com Optimistic Update
+  // Mutation: criar produto
   const createMutation = useMutation({
     mutationFn: async (input: CreateProductInput) => {
       const result = await createProductAction(input)
       if (!result.success) throw new Error(result.error)
       return result.data
     },
+    // Optimistic Update: Atualiza UI antes da resposta
     onMutate: async (newProduct) => {
       // Cancela queries em andamento
       await queryClient.cancelQueries({ queryKey: ["products"] })
 
-      // Snapshot do estado anterior
+      // Snapshot dos dados anteriores
       const previousData = queryClient.getQueryData<Product[]>(["products"])
 
-      // Atualiza cache com item temporário
+      // Atualiza cache otimisticamente
       queryClient.setQueryData<Product[]>(["products"], (old = []) => [
         {
           ...newProduct,
-          id: "temp-id",
+          id: `temp-${Date.now()}`,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-          user_id: "temp-user-id",
         } as Product,
         ...old,
       ])
 
       return { previousData }
     },
-    onError: (_err, _newProduct, context) => {
-      // Rollback em caso de erro
+    // Rollback em caso de erro
+    onError: (error, _newProduct, context) => {
       if (context?.previousData) {
         queryClient.setQueryData(["products"], context.previousData)
       }
-      toast({
-        title: "Erro",
-        description: "Não foi possível criar o produto",
-        variant: "destructive",
+      toast.error("Erro ao criar produto", {
+        description: error.message,
       })
     },
+    // Sucesso
     onSuccess: () => {
-      toast({
-        title: "Sucesso",
-        description: "Produto criado com sucesso",
-      })
+      toast.success("Produto criado com sucesso")
     },
+    // Invalidação: garante dados reais
     onSettled: () => {
-      // Invalida para buscar dados reais
       queryClient.invalidateQueries({
         predicate: (query) => query.queryKey[0] === "products",
       })
     },
   })
 
-  // Mutation de atualização
+  // Mutation: atualizar produto
   const updateMutation = useMutation({
     mutationFn: async (input: UpdateProductInput) => {
       const result = await updateProductAction(input)
@@ -98,28 +136,27 @@ export function useProducts() {
       queryClient.setQueryData<Product[]>(["products"], (old = []) =>
         old.map((product) =>
           product.id === updatedProduct.id
-            ? { ...product, ...updatedProduct }
+            ? {
+                ...product,
+                ...updatedProduct,
+                updated_at: new Date().toISOString(),
+              }
             : product,
         ),
       )
 
       return { previousData }
     },
-    onError: (_err, _updatedProduct, context) => {
+    onError: (error, _updatedProduct, context) => {
       if (context?.previousData) {
         queryClient.setQueryData(["products"], context.previousData)
       }
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar o produto",
-        variant: "destructive",
+      toast.error("Erro ao atualizar produto", {
+        description: error.message,
       })
     },
     onSuccess: () => {
-      toast({
-        title: "Sucesso",
-        description: "Produto atualizado com sucesso",
-      })
+      toast.success("Produto atualizado com sucesso")
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -128,12 +165,11 @@ export function useProducts() {
     },
   })
 
-  // Mutation de exclusão
+  // Mutation: deletar produto
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const result = await deleteProductAction(id)
       if (!result.success) throw new Error(result.error)
-      return id
     },
     onMutate: async (deletedId) => {
       await queryClient.cancelQueries({ queryKey: ["products"] })
@@ -146,21 +182,16 @@ export function useProducts() {
 
       return { previousData }
     },
-    onError: (_err, _deletedId, context) => {
+    onError: (error, _deletedId, context) => {
       if (context?.previousData) {
         queryClient.setQueryData(["products"], context.previousData)
       }
-      toast({
-        title: "Erro",
-        description: "Não foi possível deletar o produto",
-        variant: "destructive",
+      toast.error("Erro ao deletar produto", {
+        description: error.message,
       })
     },
     onSuccess: () => {
-      toast({
-        title: "Sucesso",
-        description: "Produto deletado com sucesso",
-      })
+      toast.success("Produto deletado com sucesso")
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -170,12 +201,17 @@ export function useProducts() {
   })
 
   return {
-    products: query.data ?? [],
+    // Query data
+    products: query.data,
     isLoading: query.isLoading,
     error: query.error,
+
+    // Mutations
     createProduct: createMutation.mutate,
     updateProduct: updateMutation.mutate,
     deleteProduct: deleteMutation.mutate,
+
+    // Mutation states
     isCreating: createMutation.isPending,
     isUpdating: updateMutation.isPending,
     isDeleting: deleteMutation.isPending,

@@ -2,6 +2,7 @@ import {
   cloneElement,
   type HTMLAttributes,
   isValidElement,
+  type ReactElement,
   type ReactNode,
 } from "react"
 import { cn } from "@/lib/utils"
@@ -15,8 +16,14 @@ export function Slot({ children, className, ...props }: SlotProps) {
     return null
   }
 
-  return cloneElement(children, {
-    ...props,
-    className: cn(children.props.className, className),
-  })
+  return cloneElement(
+    children as ReactElement<{ className?: string }>,
+    {
+      ...props,
+      className: cn(
+        (children.props as { className?: string }).className,
+        className,
+      ),
+    } as Partial<{ className?: string }>,
+  )
 }

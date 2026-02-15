@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-export default function RegisterPage() {
+export default function SignUpPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-16">
-      <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <div className="rounded-md border border-border bg-card p-8 shadow-sm">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold text-foreground">
             Criar conta
@@ -30,8 +30,8 @@ export default function RegisterPage() {
           </div>
           <Button type="submit">Criar conta</Button>
         </form>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Ja possui conta?{" "}
+        <p className="mt-4 text-sm text-muted-foreground text-center">
+          Já possui conta?{" "}
           <Link
             className="text-primary underline-offset-4 hover:underline"
             href="/sign-in"

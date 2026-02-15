@@ -1,0 +1,144 @@
+"use client"
+
+import {
+  BookOpen,
+  ChevronRight,
+  LayoutGrid,
+  Package,
+  PanelLeft,
+  Settings,
+} from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { type ReactNode, useMemo, useState } from "react"
+import { ProfileMenu } from "@/components/layout/profile-menu"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+const navItems = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/products", label: "Produtos", icon: Package },
+  { href: "/example", label: "Exemplo", icon: BookOpen },
+  { href: "/settings", label: "Configuracoes", icon: Settings },
+]
+
+const breadcrumbMap: Record<string, { section: string; page: string }> = {
+  "/dashboard": { section: "Painel", page: "Dashboard" },
+  "/products": { section: "Catalogo", page: "Produtos" },
+  "/example": { section: "Referencia", page: "Exemplo" },
+  "/settings": { section: "Conta", page: "Configuracoes" },
+  "/profile": { section: "Conta", page: "Perfil" },
+}
+
+const profile = {
+  name: "Ana Silva",
+  email: "ana@empresa.com",
+  avatar: "/images/avatar-placeholder.svg",
+}
+
+export function PrivateShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const [collapsed, setCollapsed] = useState(false)
+
+  const breadcrumb = useMemo(() => {
+    return breadcrumbMap[pathname] ?? { section: "Painel", page: "Dashboard" }
+  }, [pathname])
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-background">
+      <aside
+        className={cn(
+          "sticky top-0 h-screen border-r border-border bg-card transition-all duration-200",
+          collapsed ? "w-16" : "w-64",
+          "shrink-0",
+        )}
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex h-16 items-center gap-3 border-b border-border px-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              OF
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  Orderly Flow
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  Template SaaS
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 p-3">
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href
+                const Icon = item.icon
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+                      isActive
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                      collapsed && "justify-center",
+                    )}
+                    aria-label={item.label}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className={collapsed ? "sr-only" : "truncate"}>
+                      {item.label}
+                    </span>
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="border-t border-border p-3">
+            <ProfileMenu
+              collapsed={collapsed}
+              name={profile.name}
+              email={profile.email}
+              avatar={profile.avatar}
+            />
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex h-screen min-h-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-background/80 px-2 backdrop-blur">
+          <div className="flex items-center gap-3">
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={collapsed ? "Expandir sidebar" : "Recolher sidebar"}
+              onClick={() => setCollapsed((prev) => !prev)}
+            >
+              <PanelLeft className="h-4 w-4" />
+            </Button>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>{breadcrumb.section}</span>
+              <ChevronRight className="h-4 w-4" />
+              <span className="font-medium text-foreground">
+                {breadcrumb.page}
+              </span>
+            </div>
+          </div>
+          <ThemeToggle />
+        </header>
+        <main
+          className="min-h-0 flex-1 overflow-auto px-6 py-4"
+          style={{ scrollbarGutter: "stable" }}
+        >
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}

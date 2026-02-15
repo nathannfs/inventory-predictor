@@ -16,7 +16,7 @@ import type { Product } from "../types"
 interface ProductTableProps {
   products: Product[]
   onEdit: (product: Product) => void
-  onDelete: (id: string) => void
+  onDelete: (product: Product) => void
 }
 
 export function ProductTable({
@@ -26,65 +26,63 @@ export function ProductTable({
 }: ProductTableProps) {
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-12 text-center">
-        <p className="text-sm text-muted-foreground">
-          Nenhum produto cadastrado ainda
-        </p>
+      <div className="rounded-md border border-border bg-card p-12 text-center">
+        <p className="text-muted-foreground">Nenhum produto cadastrado</p>
       </div>
     )
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nome</TableHead>
-            <TableHead>Descrição</TableHead>
-            <TableHead>Quantidade</TableHead>
-            <TableHead>Preço</TableHead>
-            <TableHead>Telefone</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {products.map((product) => (
-            <TableRow key={product.id}>
-              <TableCell className="font-medium">{product.name}</TableCell>
-              <TableCell className="max-w-xs truncate">
-                {product.description}
-              </TableCell>
-              <TableCell>{product.quantity}</TableCell>
-              <TableCell className="font-semibold text-primary">
-                {formatCurrency(product.price)}
-              </TableCell>
-              <TableCell>{formatPhone(product.phone)}</TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-2">
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => onEdit(product)}
-                    aria-label="Editar produto"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => onDelete(product.id)}
-                    aria-label="Deletar produto"
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                </div>
-              </TableCell>
+    <div className="rounded-md border border-border bg-card shadow-sm">
+      <div className="overflow-x-auto">
+        <Table className="min-w-[720px]">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>Descrição</TableHead>
+              <TableHead className="text-right">Quantidade</TableHead>
+              <TableHead className="text-right">Preço</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead className="w-[100px]">Ações</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {products.map((product) => (
+              <TableRow key={product.id}>
+                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="max-w-[300px] truncate text-muted-foreground">
+                  {product.description}
+                </TableCell>
+                <TableCell className="text-right">{product.quantity}</TableCell>
+                <TableCell className="text-right font-semibold text-primary">
+                  {formatCurrency(product.price)}
+                </TableCell>
+                <TableCell>{formatPhone(product.phone)}</TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit(product)}
+                      aria-label={`Editar ${product.name}`}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onDelete(product)}
+                      aria-label={`Deletar ${product.name}`}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   )
 }

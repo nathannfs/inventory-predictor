@@ -49,13 +49,12 @@ src/
 │   │   │   └── sign-up/      # Página de cadastro
 │   │   └── page.tsx          # Landing page
 │   ├── (private)/             # Rotas privadas (autenticadas)
-│   │   └── products/         # Exemplo de página de feature
+│   │   └── example/          # Página de exemplo
 │   ├── layout.tsx            # Root layout
 │   ├── providers.tsx         # Context providers (Theme, Query, Toast)
 │   └── globals.css           # Estilos globais e design tokens
 ├── features/                  # Features modulares
-│   ├── _template/            # Template para novas features
-│   └── products/             # Exemplo completo de feature
+│   └── _template/            # Template para novas features
 │       ├── schema.ts         # Validação Zod
 │       ├── types/            # Tipos TypeScript
 │       ├── actions.ts        # Server Actions
@@ -87,7 +86,7 @@ src/
    - `hooks/use-*.ts` - React Query com Optimistic Updates
    - `components/` - UI específica da feature
 
-3. **Exemplo completo**: Veja `src/features/products/` e `src/app/(private)/products/page.tsx`
+3. **Exemplo completo**: Veja `src/app/(private)/example/page.tsx` como referência de uso
 
 4. **Documentação completa**: Leia `instructions.md`
 
@@ -161,7 +160,8 @@ Não esqueça de configurar as variáveis de ambiente do Supabase:
 
 - **Padrões completos**: `instructions.md`
 - **Template de feature**: `src/features/_template/README.md`
-- **Exemplo de feature**: `src/features/products/`
+
+1. **Exemplo de uso**: Veja `src/app/(private)/example/page.tsx` como referência
 
 ---
 

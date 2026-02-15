@@ -117,7 +117,7 @@ export function TooltipContent({ className, ...props }: TooltipContentProps) {
       aria-hidden={!open}
       data-state={open ? "open" : "closed"}
       className={cn(
-        "z-50 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md transition-opacity data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0",
+        "z-50 rounded-md border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md transition-opacity data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0",
         className,
       )}
       {...props}

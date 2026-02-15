@@ -4,7 +4,7 @@ Esta é a estrutura padrão que deve ser seguida ao criar uma nova feature.
 
 ## Estrutura de Arquivos
 
-```
+```arc
 src/features/[nome-da-feature]/
 ├── schema.ts                    # Schemas Zod para validação
 ├── actions.ts                   # Server Actions para mutações
@@ -18,16 +18,12 @@ src/features/[nome-da-feature]/
     └── [nome]-table.tsx        # Tabela para listar itens
 ```
 
-## Exemplo Completo
+## Exemplo de Uso
 
-Veja a feature `products` como referência:
+Consulte a página de exemplo para ver como usar o template:
 
-- Schema: `src/features/products/schema.ts`
-- Types: `src/features/products/types/index.ts`
-- Actions: `src/features/products/actions.ts`
-- Hook: `src/features/products/hooks/use-products.ts`
-- Components: `src/features/products/components/`
-- Página: `src/app/(private)/products/page.tsx`
+- Página: `src/app/(private)/example/page.tsx`
+- Documentation: `instructions.md` na raiz do projeto
 
 ## Checklist para Nova Feature
 

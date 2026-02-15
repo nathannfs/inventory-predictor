@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
+import { PrivateShell } from "@/components/layout/private-shell"
 
 export default function PrivateLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-background">{children}</div>
+  return <PrivateShell>{children}</PrivateShell>
 }

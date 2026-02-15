@@ -89,7 +89,7 @@ export function [Entity]Dialog({
               placeholder="Digite o nome"
             />
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name.message}</p>
+              <p className="text-xs text-destructive">{errors.name.message}</p>
             )}
           </div>
 

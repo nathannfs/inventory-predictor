@@ -3,7 +3,7 @@ import { tv } from "tailwind-variants"
 import { cn } from "@/lib/utils"
 
 const labelVariants = tv({
-  base: "text-sm font-medium text-foreground",
+  base: "mb-1.5 block text-sm font-medium text-foreground",
 })
 
 export interface LabelProps {
