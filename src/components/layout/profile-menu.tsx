@@ -1,12 +1,12 @@
 "use client"
 
+import { User } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
@@ -54,29 +54,15 @@ export function ProfileMenu({
       <DropdownMenuContent
         side="top"
         align={collapsed ? "center" : "start"}
-        className="w-60"
+        className="w-56"
       >
-        <div className="flex items-center gap-3 rounded-md px-3 py-2">
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border">
-            <Image
-              src={avatar}
-              alt={name}
-              fill
-              sizes="40px"
-              className="object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">
-              {name}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">{email}</p>
-          </div>
-        </div>
-        <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/profile" className="text-foreground hover:bg-muted">
-            Ir para perfil
+          <Link
+            href="/profile"
+            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <User className="h-4 w-4" />
+            <span>Ir para perfil</span>
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

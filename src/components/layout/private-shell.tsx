@@ -2,11 +2,13 @@
 
 import {
   BookOpen,
+  ChevronDown,
   ChevronRight,
   LayoutGrid,
   Package,
   PanelLeft,
   Settings,
+  Sliders,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -16,20 +18,23 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-const navItems = [
+interface NavItem {
+  href?: string
+  label: string
+  icon?: React.ComponentType<{ className?: string }>
+  subItems?: NavItem[]
+}
+
+const navItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/products", label: "Produtos", icon: Package },
   { href: "/example", label: "Exemplo", icon: BookOpen },
-  { href: "/settings", label: "Configuracoes", icon: Settings },
+  {
+    label: "Configurações",
+    icon: Settings,
+    subItems: [{ href: "/settings", label: "Preferências", icon: Sliders }],
+  },
 ]
-
-const breadcrumbMap: Record<string, { section: string; page: string }> = {
-  "/dashboard": { section: "Painel", page: "Dashboard" },
-  "/products": { section: "Catalogo", page: "Produtos" },
-  "/example": { section: "Referencia", page: "Exemplo" },
-  "/settings": { section: "Conta", page: "Configuracoes" },
-  "/profile": { section: "Conta", page: "Perfil" },
-}
 
 const profile = {
   name: "Ana Silva",
@@ -37,13 +42,122 @@ const profile = {
   avatar: "/images/avatar-placeholder.svg",
 }
 
+function findNavItem(
+  pathname: string,
+  items: NavItem[] = navItems,
+  parentLabel?: string,
+): { section: string | undefined; page: string } | null {
+  for (const item of items) {
+    if (item.href === pathname) {
+      return {
+        section: parentLabel || undefined,
+        page: item.label,
+      }
+    }
+
+    if (item.subItems) {
+      const found = findNavItem(pathname, item.subItems, item.label)
+      if (found) return found
+    }
+  }
+
+  return null
+}
+
 export function PrivateShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
+  const [expandedItems, setExpandedItems] = useState<string[]>([])
 
   const breadcrumb = useMemo(() => {
-    return breadcrumbMap[pathname] ?? { section: "Painel", page: "Dashboard" }
+    const found = findNavItem(pathname)
+
+    if (found) return found
+
+    // Fallback para páginas que não estão no navItems
+    if (pathname === "/profile") {
+      return { section: "Conta", page: "Perfil" }
+    }
+
+    return { section: undefined, page: "Página" }
   }, [pathname])
+
+  const toggleExpanded = (label: string) => {
+    setExpandedItems((prev) =>
+      prev.includes(label)
+        ? prev.filter((item) => item !== label)
+        : [...prev, label],
+    )
+  }
+
+  const renderNavItem = (item: NavItem, level: number = 0): React.ReactNode => {
+    const Icon = item.icon
+    const hasSubItems = item.subItems && item.subItems.length > 0
+    const isExpanded = expandedItems.includes(item.label)
+    const isActive = item.href ? pathname === item.href : false
+
+    if (hasSubItems) {
+      return (
+        <div key={item.label}>
+          <button
+            type="button"
+            onClick={() => toggleExpanded(item.label)}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+              "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+              collapsed && "justify-center",
+            )}
+            aria-label={item.label}
+          >
+            {Icon && <Icon className="h-4 w-4 shrink-0" />}
+            <span
+              className={cn(
+                "flex-1 truncate text-left",
+                collapsed && "sr-only",
+              )}
+            >
+              {item.label}
+            </span>
+            {!collapsed && (
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 shrink-0 transition-transform",
+                  isExpanded && "rotate-180",
+                )}
+              />
+            )}
+          </button>
+          {isExpanded && !collapsed && (
+            <div className="space-y-1 pl-6">
+              {item.subItems?.map((subItem) =>
+                renderNavItem(subItem, level + 1),
+              )}
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href || "#"}
+        className={cn(
+          "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+          isActive
+            ? "bg-muted text-foreground"
+            : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+          collapsed && "justify-center",
+        )}
+        aria-label={item.label}
+      >
+        {Icon && <Icon className="h-4 w-4 shrink-0" />}
+        <span className={cn("truncate", collapsed && "sr-only")}>
+          {item.label}
+        </span>
+      </Link>
+    )
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -73,30 +187,7 @@ export function PrivateShell({ children }: { children: ReactNode }) {
 
           <div className="flex-1 p-3">
             <nav className="space-y-1">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href
-                const Icon = item.icon
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-                      isActive
-                        ? "bg-muted text-foreground"
-                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-                      collapsed && "justify-center",
-                    )}
-                    aria-label={item.label}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className={collapsed ? "sr-only" : "truncate"}>
-                      {item.label}
-                    </span>
-                  </Link>
-                )
-              })}
+              {navItems.map((item) => renderNavItem(item))}
             </nav>
           </div>
 
@@ -123,8 +214,12 @@ export function PrivateShell({ children }: { children: ReactNode }) {
               <PanelLeft className="h-4 w-4" />
             </Button>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{breadcrumb.section}</span>
-              <ChevronRight className="h-4 w-4" />
+              {breadcrumb.section && (
+                <>
+                  <span>{breadcrumb.section}</span>
+                  <ChevronRight className="h-4 w-4" />
+                </>
+              )}
               <span className="font-medium text-foreground">
                 {breadcrumb.page}
               </span>
