@@ -17,6 +17,7 @@ import { ProfileMenu } from "@/components/layout/profile-menu"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { Separator } from "../ui/separator"
 
 interface NavItem {
   href?: string
@@ -214,6 +215,7 @@ export function PrivateShell({ children }: { children: ReactNode }) {
             >
               <PanelLeft className="h-4 w-4" />
             </Button>
+            <Separator orientation="vertical" className="mr-2 h-4" />
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               {breadcrumb.section && (
                 <>

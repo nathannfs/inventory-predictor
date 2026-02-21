@@ -13,7 +13,7 @@ export function Separator({
   return (
     <div
       className={cn(
-        "bg-border/40",
+        "bg-muted-foreground",
         orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
         className,
       )}
