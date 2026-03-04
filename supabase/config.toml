@@ -1,0 +1,7 @@
+project_id = "template-saas"
+
+[functions.receive-order]
+verify_jwt = false
+
+[functions.check-subscription]
+verify_jwt = true
