@@ -1,9 +1,10 @@
 "use client"
 
 import {
-  BookOpen,
   ChevronDown,
   ChevronRight,
+  CreditCard,
+  Factory,
   LayoutGrid,
   Package,
   PanelLeft,
@@ -28,8 +29,9 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  { href: "/products", label: "Produtos", icon: Package },
-  { href: "/example", label: "Exemplo", icon: BookOpen },
+  { href: "/inventory", label: "Inventory", icon: Package },
+  { href: "/suppliers", label: "Suppliers", icon: Factory },
+  { href: "/billing", label: "Billing", icon: CreditCard },
   {
     label: "Configurações",
     icon: Settings,
@@ -78,6 +80,9 @@ export function PrivateShell({ children }: { children: ReactNode }) {
     // Fallback para páginas que não estão no navItems
     if (pathname === "/profile") {
       return { section: "Conta", page: "Perfil" }
+    }
+    if (pathname === "/billing") {
+      return { section: undefined, page: "Billing & Subscription" }
     }
 
     return { section: undefined, page: "Página" }
@@ -173,15 +178,15 @@ export function PrivateShell({ children }: { children: ReactNode }) {
         <div className="flex h-full flex-col">
           <div className="flex h-16 items-center gap-3 border-b border-border px-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              OF
+              IP
             </div>
             {!collapsed && (
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">
-                  Orderly Flow
+                  Inventory Predictor
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  Template SaaS
+                  Global Platform
                 </p>
               </div>
             )}

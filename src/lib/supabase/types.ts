@@ -1,5 +1,1 @@
-export type Database = {
-  public: {
-    Tables: Record<string, { Row: Record<string, unknown> }>
-  }
-}
+export type { Database, Json } from "@/lib/supabase/database.types"

@@ -1,168 +1,238 @@
-# Template SaaS
+# Inventory Predictor Global
 
-Template opinativo para projetos SaaS com Next.js, focado em escalabilidade, type-safety e boas práticas.
+Plataforma SaaS multi-tenant para previsao de inventario global com Next.js (App Router), TypeScript, Supabase e React Query.
 
-## Stack Tecnológica
+Este README foi escrito para ser consumido por humanos e por IA: ele descreve com precisão o que existe hoje no template, o que é mock, o que está pronto para produção e o que ainda precisa ser desenvolvido.
 
-- **Framework**: Next.js 16 (App Router)
-- **Linguagem**: TypeScript com tipagem estrita
-- **Estilização**: Tailwind CSS + tailwind-variants + tailwind-merge
-- **Banco de Dados**: Supabase (PostgreSQL)
-- **Autenticação**: Supabase Auth
-- **Estado**: TanStack Query (React Query) com Optimistic Updates
-- **Validação**: Zod
-- **Formulários**: React Hook Form + Zod
-- **Ícones**: Lucide React
-- **Datas**: date-fns
-- **Temas**: next-themes (Dark/Light mode)
-- **Toasts**: Sonner
+## 1) Resumo Executivo
 
-## Getting Started
+- Objetivo do template: acelerar início de um SaaS com arquitetura por features, design system próprio e fluxo CRUD de referência.
+- Status geral: base sólida de frontend + estrutura de features pronta; backend real (auth/DB) ainda não integrado nas telas principais.
+- Público ideal: times que querem um starter opinativo e já organizando código por domínio.
+
+## 2) Stack Atual
+
+### Framework e linguagem
+- Next.js 16.1.6 (App Router)
+- React 19.2.3
+- TypeScript (strict)
+
+### UI e experiência
+- Tailwind CSS v4
+- tailwind-variants + tailwind-merge
+- Lucide React (ícones)
+- next-themes (tema light/dark/system)
+- Sonner (toasts)
+
+### Dados e validação
+- Supabase SSR client (`@supabase/ssr`) + `@supabase/supabase-js`
+- TanStack React Query v5
+- Zod
+- React Hook Form + `@hookform/resolvers`
+- nuqs (estado via URL)
+- date-fns
+
+### Qualidade
+- Biome (lint + format)
+- Scripts:
+  - `pnpm dev`
+  - `pnpm build`
+  - `pnpm lint`
+  - `pnpm format`
+
+## 3) Estrutura Real do Projeto
+
+```txt
+src/
+  app/
+    (public)/
+      (auth)/
+        sign-in/page.tsx
+        sign-up/page.tsx
+      layout.tsx
+      page.tsx
+    (private)/
+      dashboard/page.tsx
+      example/page.tsx
+      products/page.tsx
+      profile/page.tsx
+      settings/page.tsx
+      layout.tsx
+    globals.css
+    layout.tsx
+    providers.tsx
+  components/
+    layout/
+      private-shell.tsx
+      profile-menu.tsx
+      theme-toggle.tsx
+    ui/
+      button.tsx
+      dialog.tsx
+      dropdown-menu.tsx
+      input.tsx
+      label.tsx
+      password-input.tsx
+      separator.tsx
+      slot.tsx
+      switch.tsx
+      table.tsx
+      tooltip.tsx
+  features/
+    _template/
+      README.md
+      actions.ts
+      schema.ts
+      hooks/use-[entity].ts
+      types/index.ts
+      components/[entity]-*.tsx
+    products/
+      actions.ts
+      schema.ts
+      hooks/use-products.ts
+      types/index.ts
+      components/product-*.tsx
+  hooks/
+    use-toast.ts
+  lib/
+    supabase/
+      client.ts
+      server.ts
+      types.ts
+    utils.ts
+  utils/
+    formatters.ts
+```
+
+## 4) O Que Já Está Pronto
+
+### 4.1 Layout e navegação privada
+- Shell privada com:
+  - Sidebar colapsável
+  - Itens com subitens
+  - Breadcrumb gerado a partir de `navItems` (sem mapa manual separado)
+  - Header com toggle do tema
+  - Menu de perfil com links
+- Área de conteúdo privada com padding e scroll estáveis.
+
+### 4.2 Design system base
+Componentes reutilizáveis funcionando:
+- `Button` com variantes (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`)
+- `Input`, `Label`, `Switch`, `Tooltip`
+- `Dialog` custom com:
+  - Fechamento por `Esc` e clique fora
+  - Estrutura `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`
+  - `overflow-y-auto` para conteúdo longo
+- `DropdownMenu` custom com trigger/content/item/separator
+- `Table` com exports granulares
+- `PasswordInput` com mostrar/esconder senha
+
+### 4.3 Tema e providers
+- `ThemeProvider` com `system` por padrão
+- `QueryClientProvider` com defaults (`staleTime`, `refetchOnWindowFocus`)
+- `Toaster` global
+- Tokens semânticos de tema em `globals.css`
+
+### 4.4 Feature de referência (products)
+- Estrutura completa de feature (`schema`, `types`, `actions`, `hooks`, `components`)
+- CRUD completo no frontend
+- React Query com optimistic update + rollback + invalidation
+- Formulário com Zod + RHF
+- Formatação de moeda/telefone
+- Grid/tabela + dialogs de criar/editar/deletar
+
+## 5) O Que Está Parcial / Mock
+
+### 5.1 Auth de tela
+- Páginas `sign-in` e `sign-up` são UI pronta, porém sem integração real de autenticação.
+- Não existe fluxo real de login/logout/registro nas páginas públicas.
+
+### 5.2 Proteção de rotas privadas
+- Grupo `(private)` é apenas organização de rotas.
+- Não há middleware nem guard server-side bloqueando acesso de usuário não autenticado.
+
+### 5.3 Feature products
+- `actions.ts` usa ações mockadas com delay (sem persistência em banco).
+- `use-products.ts` usa lista mock local (`MOCK_PRODUCTS`).
+
+### 5.4 Tipagem do banco
+- `src/lib/supabase/types.ts` está genérico (`Record<string, unknown>`), não é schema real gerado do Supabase.
+
+## 6) O Que Ainda Não Tem
+
+- Testes automatizados (unit/integration/e2e)
+- Pipeline de CI configurado no repositório
+- Página `/docs` (a landing possui link para `/docs`, mas a rota não existe)
+- `.env.example` com variáveis documentadas
+- Gestão de sessão completa (refresh/logout/expiração) no app
+- RBAC/permissões por papel
+- Observabilidade (Sentry, logs estruturados, métricas)
+
+## 7) Pronto Para Produção vs Pronto Para Desenvolvimento
+
+### Pronto para produção (com baixo risco)
+- Base visual, componentes de UI e layout
+- Organização por features
+- Estrutura de providers e padrão de hooks
+- Fluxo técnico para formulários e validação
+
+### Pronto para desenvolvimento (mas não produção direta)
+- Auth pages
+- Produtos CRUD (atualmente mock)
+- Supabase types (placeholder)
+- Segurança de rotas
+
+## 8) Fluxo Recomendado Para Evoluir Este Template
+
+1. Integrar autenticação real (Supabase Auth) em `sign-in`/`sign-up`.
+2. Implementar proteção de rota (middleware + checagem server-side no layout privado).
+3. Substituir mocks de `products` por queries/mutations reais no Supabase.
+4. Gerar tipagem real do banco em `src/lib/supabase/types.ts`.
+5. Criar `.env.example` e validação de env na inicialização.
+6. Adicionar testes (ex.: Vitest + Testing Library + Playwright).
+7. Ajustar landing (`/docs`) ou remover link quebrado.
+8. Configurar CI (lint + build + testes) no PR.
+
+## 9) Convenções e Decisões Importantes
+
+- Arquitetura por feature em `src/features/[feature]`.
+- Mutações via server actions.
+- Leitura e cache via React Query.
+- Validação de entrada via Zod.
+- Componentes de UI próprios (sem dependência de kit externo pronto).
+- Tokens semânticos de tema (evitar cores hardcoded para suportar dark/light).
+
+## 10) Limitações Técnicas Conhecidas
+
+- `src/features/_template` contém placeholders e está excluída do `tsconfig` (`exclude: ["src/features/_template"]`), portanto serve como blueprint e não como código executável.
+- Alguns textos da landing e exemplos são demonstrativos e não representam estado final de produto.
+
+## 11) Como Rodar
 
 ```bash
-# Instalar dependências
 pnpm install
-
-# Rodar em desenvolvimento
 pnpm dev
+```
 
-# Build para produção
-pnpm build
+Checks de qualidade:
 
-# Lint
-pnpm lint
-
-# Format
+```bash
 pnpm format
+pnpm lint
+pnpm build
 ```
 
-Abra [http://localhost:3000](http://localhost:3000) no navegador.
+## 12) Para Avaliação por IA
 
-## Estrutura do Projeto
+Se você quiser avaliar rapidamente se este template serve para seu cenário, use este checklist:
 
-```arc
-src/
-├── app/                        # Rotas Next.js
-│   ├── (public)/              # Rotas públicas (landing, auth)
-│   │   ├── (auth)/           # Grupo de autenticação
-│   │   │   ├── sign-in/      # Página de login
-│   │   │   └── sign-up/      # Página de cadastro
-│   │   └── page.tsx          # Landing page
-│   ├── (private)/             # Rotas privadas (autenticadas)
-│   │   └── example/          # Página de exemplo
-│   ├── layout.tsx            # Root layout
-│   ├── providers.tsx         # Context providers (Theme, Query, Toast)
-│   └── globals.css           # Estilos globais e design tokens
-├── features/                  # Features modulares
-│   └── _template/            # Template para novas features
-│       ├── schema.ts         # Validação Zod
-│       ├── types/            # Tipos TypeScript
-│       ├── actions.ts        # Server Actions
-│       ├── hooks/            # React Query hooks
-│       └── components/       # Componentes da feature
-├── components/
-│   ├── ui/                   # Componentes reutilizáveis (Button, Input, etc)
-│   └── layout/               # Componentes de layout (ThemeToggle, etc)
-├── lib/
-│   ├── supabase/             # Clientes Supabase (client/server)
-│   └── utils.ts              # Utilitários (cn, etc)
-├── hooks/                     # Hooks globais (useToast, etc)
-└── utils/
-    └── formatters.ts         # Formatadores (moeda, telefone, etc)
-```
-
-## Criando uma Nova Feature
-
-1. **Use o template**:
-
-   ```bash
-   cp -r src/features/_template src/features/sua-feature
-   ```
-
-2. **Siga a estrutura**:
-   - `schema.ts` - Validação com Zod
-   - `types/index.ts` - Tipos estendendo Supabase
-   - `actions.ts` - Server Actions para mutações
-   - `hooks/use-*.ts` - React Query com Optimistic Updates
-   - `components/` - UI específica da feature
-
-3. **Exemplo completo**: Veja `src/app/(private)/example/page.tsx` como referência de uso
-
-4. **Documentação completa**: Leia `instructions.md`
-
-## Padrões de Código
-
-### Tipagem
-
-- Sempre estenda tipos do Supabase (`src/lib/supabase/types.ts`)
-- Use `import type` para tipos
-- Evite `any` a todo custo
-
-### Data Fetching
-
-- **Leitura**: `useQuery` com Supabase client-side
-- **Escrita**: `useMutation` chamando Server Actions
-- **Sempre implemente Optimistic Updates**
-
-### Componentes
-
-- Server Components por padrão
-- Client Components (`"use client"`) apenas quando necessário
-- Use tokens semânticos do tema (nunca `bg-blue-500`, sempre `bg-primary`)
-- Componentes acessíveis (aria-labels, roles, foco visível)
-
-### Formulários
-
-- React Hook Form + zodResolver
-- Reutilize schemas do `schema.ts`
-- Use formatters de `src/utils/formatters.ts`
-
-## Design System
-
-O projeto inclui um design system com tokens semânticos que se adaptam ao tema:
-
-- `bg-background` / `text-foreground` - Fundo e texto principal
-- `bg-card` / `text-card-foreground` - Cards
-- `bg-primary` / `text-primary-foreground` - Ações principais
-- `bg-muted` / `text-muted-foreground` - Elementos secundários
-- `border-border` - Bordas
-
-Veja mais em `src/app/globals.css`.
-
-## Componentes UI
-
-Todos os componentes UI estão em `src/components/ui/`:
-
-- Button (com variantes)
-- Input
-- Label (sempre com htmlFor)
-- Dialog
-- Table (com exports granulares)
-- Switch
-- Tooltip
-
-Todos usam `tailwind-variants` e `tailwind-merge` para variantes type-safe.
-
-## Deployment
-
-Este projeto está pronto para deploy em:
-
-- **Vercel** (recomendado)
-- **Netlify**
-- Qualquer plataforma que suporte Next.js
-
-Não esqueça de configurar as variáveis de ambiente do Supabase:
-
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-
-## Documentação
-
-- **Padrões completos**: `instructions.md`
-- **Template de feature**: `src/features/_template/README.md`
-
-1. **Exemplo de uso**: Veja `src/app/(private)/example/page.tsx` como referência
+- Precisa de starter com arquitetura por features? -> Sim, pronto.
+- Precisa de auth/DB prontos em produção sem mexer? -> Não, ainda falta integração real.
+- Precisa de UI base madura para dashboard SaaS? -> Sim.
+- Quer evoluir rápido para MVP com padrões organizados? -> Sim.
+- Quer projeto enterprise já com testes + CI + observabilidade? -> Ainda não.
 
 ---
 
-Feito com ❤️ para acelerar o desenvolvimento de projetos SaaS.
+Se o foco for produtividade de frontend com base arquitetural sólida, este template já entrega bastante.
+Se o foco for backend/auth/segurança prontos de fábrica, ele precisa de uma etapa de hardening antes de produção.

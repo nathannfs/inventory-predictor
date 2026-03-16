@@ -1,102 +1,116 @@
-import Link from "next/link"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
-import { Button } from "@/components/ui/button"
+"use client"
 
-const highlights = [
-  {
-    title: "Features by design",
-    description:
-      "Every module lives inside its own feature folder for scale and clarity.",
-  },
-  {
-    title: "Type-safe flows",
-    description:
-      "Strong typing and Zod schemas keep actions consistent end to end.",
-  },
-  {
-    title: "UI you control",
-    description:
-      "Composable, accessible components built with tailwind-variants.",
-  },
-]
+import Link from "next/link"
+import { useState } from "react"
+import { z } from "zod"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useToast } from "@/hooks/use-toast"
+
+const waitlistSchema = z.object({
+  fullName: z.string().trim().min(2, "Informe seu nome"),
+  email: z
+    .email("Informe um email valido")
+    .transform((value) => value.toLowerCase()),
+})
 
 export default function PublicHomePage() {
+  const { toast } = useToast()
+  const [fullName, setFullName] = useState("")
+  const [email, setEmail] = useState("")
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const parsed = waitlistSchema.safeParse({ fullName, email })
+
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0]?.message || "Dados invalidos"
+      toast.error(firstError)
+      return
+    }
+
+    toast.success("Cadastro recebido. Em breve entraremos em contato.")
+    setFullName("")
+    setEmail("")
+  }
+
   return (
-    <main className="relative isolate min-h-screen overflow-hidden">
+    <main className="relative isolate min-h-screen overflow-hidden px-6 py-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(60% 60% at 10% 10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%), radial-gradient(40% 40% at 90% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)",
+            "radial-gradient(55% 55% at 10% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%), radial-gradient(45% 45% at 90% 20%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%)",
         }}
       />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card text-sm font-semibold">
-            TS
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-foreground">
-              Template SaaS
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Next.js + Supabase + React Query
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Button asChild variant="outline" size="sm">
-            <Link href="/sign-in" prefetch>
-              Entrar
-            </Link>
-          </Button>
-        </div>
-      </header>
-
-      <section className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 pb-16 pt-20">
-        <div className="flex flex-col gap-6">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Estrutura pronta para escalar
+      <section className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2">
+        <div className="space-y-6">
+          <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Inventory Predictor Global
           </p>
-          <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
-            Construa seu SaaS mais rapido com um template opinativo e flexivel.
+          <h1 className="max-w-xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
+            Transforme ruptura de estoque em decisao preditiva.
           </h1>
-          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Layout, componentes, utilitarios e padroes de arquitetura ja
-            alinhados para voce focar nas features do produto.
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Plataforma global para prever demanda, reduzir overselling e
+            automatizar reabastecimento com IA.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/sign-up" prefetch>
-                Comecar agora
+              <Link href="/sign-in" prefetch>
+                Acessar plataforma
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="lg">
-              <Link href="/docs" prefetch>
-                Ver documentacao
+            <Button asChild variant="outline" size="lg">
+              <Link href="/sign-up" prefetch>
+                Criar conta
               </Link>
             </Button>
           </div>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {highlights.map((item) => (
-            <article
-              key={item.title}
-              className="flex flex-col gap-3 rounded-md border border-border bg-card/60 p-6 shadow-sm backdrop-blur"
-            >
-              <h2 className="text-lg font-semibold text-foreground">
-                {item.title}
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {item.description}
-              </p>
-            </article>
-          ))}
-        </div>
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl border border-border bg-card p-6 shadow-sm"
+        >
+          <h2 className="text-xl font-semibold text-card-foreground">
+            Waitlist
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Receba acesso prioritario ao launch global.
+          </p>
+
+          <div className="mt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="waitlist-name">Nome</Label>
+              <Input
+                id="waitlist-name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder="Seu nome"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="waitlist-email">Email</Label>
+              <Input
+                id="waitlist-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="voce@empresa.com"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              Entrar na lista
+            </Button>
+          </div>
+        </form>
       </section>
     </main>
   )
