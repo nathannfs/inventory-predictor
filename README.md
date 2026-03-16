@@ -13,11 +13,13 @@ Este README foi escrito para ser consumido por humanos e por IA: ele descreve co
 ## 2) Stack Atual
 
 ### Framework e linguagem
+
 - Next.js 16.1.6 (App Router)
 - React 19.2.3
 - TypeScript (strict)
 
 ### UI e experiência
+
 - Tailwind CSS v4
 - tailwind-variants + tailwind-merge
 - Lucide React (ícones)
@@ -25,6 +27,7 @@ Este README foi escrito para ser consumido por humanos e por IA: ele descreve co
 - Sonner (toasts)
 
 ### Dados e validação
+
 - Supabase SSR client (`@supabase/ssr`) + `@supabase/supabase-js`
 - TanStack React Query v5
 - Zod
@@ -33,6 +36,7 @@ Este README foi escrito para ser consumido por humanos e por IA: ele descreve co
 - date-fns
 
 ### Qualidade
+
 - Biome (lint + format)
 - Scripts:
   - `pnpm dev`
@@ -107,6 +111,7 @@ src/
 ## 4) O Que Já Está Pronto
 
 ### 4.1 Layout e navegação privada
+
 - Shell privada com:
   - Sidebar colapsável
   - Itens com subitens
@@ -116,7 +121,9 @@ src/
 - Área de conteúdo privada com padding e scroll estáveis.
 
 ### 4.2 Design system base
+
 Componentes reutilizáveis funcionando:
+
 - `Button` com variantes (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`)
 - `Input`, `Label`, `Switch`, `Tooltip`
 - `Dialog` custom com:
@@ -128,12 +135,14 @@ Componentes reutilizáveis funcionando:
 - `PasswordInput` com mostrar/esconder senha
 
 ### 4.3 Tema e providers
+
 - `ThemeProvider` com `system` por padrão
 - `QueryClientProvider` com defaults (`staleTime`, `refetchOnWindowFocus`)
 - `Toaster` global
 - Tokens semânticos de tema em `globals.css`
 
 ### 4.4 Feature de referência (products)
+
 - Estrutura completa de feature (`schema`, `types`, `actions`, `hooks`, `components`)
 - CRUD completo no frontend
 - React Query com optimistic update + rollback + invalidation
@@ -144,18 +153,22 @@ Componentes reutilizáveis funcionando:
 ## 5) O Que Está Parcial / Mock
 
 ### 5.1 Auth de tela
+
 - Páginas `sign-in` e `sign-up` são UI pronta, porém sem integração real de autenticação.
 - Não existe fluxo real de login/logout/registro nas páginas públicas.
 
 ### 5.2 Proteção de rotas privadas
+
 - Grupo `(private)` é apenas organização de rotas.
 - Não há middleware nem guard server-side bloqueando acesso de usuário não autenticado.
 
 ### 5.3 Feature products
+
 - `actions.ts` usa ações mockadas com delay (sem persistência em banco).
 - `use-products.ts` usa lista mock local (`MOCK_PRODUCTS`).
 
 ### 5.4 Tipagem do banco
+
 - `src/lib/supabase/types.ts` está genérico (`Record<string, unknown>`), não é schema real gerado do Supabase.
 
 ## 6) O Que Ainda Não Tem
@@ -171,12 +184,14 @@ Componentes reutilizáveis funcionando:
 ## 7) Pronto Para Produção vs Pronto Para Desenvolvimento
 
 ### Pronto para produção (com baixo risco)
+
 - Base visual, componentes de UI e layout
 - Organização por features
 - Estrutura de providers e padrão de hooks
 - Fluxo técnico para formulários e validação
 
 ### Pronto para desenvolvimento (mas não produção direta)
+
 - Auth pages
 - Produtos CRUD (atualmente mock)
 - Supabase types (placeholder)
