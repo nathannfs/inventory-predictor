@@ -17,6 +17,7 @@ type PurchaseOrderRow =
 
 interface InventoryRowViewModel {
   sku: string
+  productTitle: string | null
   currentLevel: number
   committed: number
   inbound: number
@@ -42,7 +43,7 @@ async function getInventoryRows(
   ] = await Promise.all([
     supabase
       .from("inventory_ledger")
-      .select("sku,available")
+      .select("sku,available,product_title")
       .eq("organization_id", orgId),
     supabase
       .from("inventory_sku_settings")
@@ -73,7 +74,7 @@ async function getInventoryRows(
 
   const ledgerRows = ledgerResult.data as Pick<
     InventoryLedgerRow,
-    "sku" | "available"
+    "sku" | "available" | "product_title"
   >[]
   const settingRows = settingsResult.data as Pick<
     InventorySettingRow,
@@ -93,8 +94,12 @@ async function getInventoryRows(
   >[]
 
   const currentBySku = new Map<string, number>()
+  const productTitleBySku = new Map<string, string | null>()
   for (const row of ledgerRows) {
     currentBySku.set(row.sku, (currentBySku.get(row.sku) || 0) + row.available)
+    if (row.product_title && !productTitleBySku.get(row.sku)) {
+      productTitleBySku.set(row.sku, row.product_title)
+    }
   }
 
   const committedBySku = new Map<string, number>()
@@ -174,6 +179,7 @@ async function getInventoryRows(
 
       return {
         sku,
+        productTitle: productTitleBySku.get(sku) || null,
         currentLevel,
         committed,
         inbound,
@@ -224,7 +230,7 @@ export default async function InventoryPage() {
             <thead className="bg-muted/50">
               <tr>
                 <th className="px-4 py-3 text-left font-medium text-foreground">
-                  SKU
+                  Produto / SKU
                 </th>
                 <th className="px-4 py-3 text-left font-medium text-foreground">
                   Nivel Atual
@@ -246,8 +252,13 @@ export default async function InventoryPage() {
             <tbody className="divide-y divide-border bg-card">
               {data.rows.map((row) => (
                 <tr key={row.sku}>
-                  <td className="px-4 py-3 font-medium text-foreground">
-                    {row.sku}
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-foreground">{row.sku}</p>
+                    {row.productTitle ? (
+                      <p className="text-xs text-muted-foreground">
+                        {row.productTitle}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {row.currentLevel}

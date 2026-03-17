@@ -27,6 +27,7 @@ interface StockRow {
 
 interface SkuSettingRow {
   sku: string
+  product_title: string | null
   supplier_lead_time_days: number
   safety_stock: number
   reorder_quantity: number | null
@@ -137,7 +138,9 @@ export async function calculateReorderPointsAction(
 
     const settingsQuery = supabase
       .from("inventory_sku_settings")
-      .select("sku,supplier_lead_time_days,safety_stock,reorder_quantity")
+      .select(
+        "sku,product_title,supplier_lead_time_days,safety_stock,reorder_quantity",
+      )
       .eq("organization_id", organization.orgId)
 
     const [salesResult, stockResult, settingsResult] = await Promise.all([
@@ -222,6 +225,7 @@ export async function calculateReorderPointsAction(
 
       return {
         sku,
+        productTitle: setting?.product_title || null,
         reorderPoint: Number(reorderPoint.toFixed(2)),
         velocityDaily: Number(velocityDaily.toFixed(4)),
         supplierLeadTimeDays,
@@ -370,6 +374,49 @@ export async function scheduleStockAdjustmentAction(
         error instanceof Error
           ? error.message
           : "Failed to schedule stock adjustment",
+    }
+  }
+}
+
+export async function getShopifyConnectionsAction(): Promise<
+  | {
+      success: true
+      data: { id: string; shopDomain: string; connectedAt: string }[]
+    }
+  | { success: false; error: string }
+> {
+  try {
+    const organization = await resolveRequestOrganization()
+
+    if (!organization.orgId) {
+      return { success: false, error: "Organization context not found" }
+    }
+
+    const supabase = await createSupabaseServerClient()
+
+    const { data, error } = await supabase
+      .from("shopify_connections")
+      .select("id, shop_domain, created_at")
+      .eq("organization_id", organization.orgId)
+      .order("created_at", { ascending: false })
+
+    if (error) throw error
+
+    return {
+      success: true,
+      data: (data || []).map((row) => ({
+        id: row.id,
+        shopDomain: row.shop_domain,
+        connectedAt: row.created_at,
+      })),
+    }
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch Shopify connections",
     }
   }
 }

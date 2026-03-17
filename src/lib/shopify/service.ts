@@ -234,7 +234,12 @@ interface InventoryItemsWithLevelsQueryData {
   inventoryItems: {
     edges: Array<{
       cursor: string
-      node: ShopifyInventoryItem & {
+      node: Omit<ShopifyInventoryItem, "productTitle"> & {
+        variant: {
+          product: {
+            title: string
+          }
+        } | null
         inventoryLevels: {
           edges: Array<{
             node: InventoryLevelNode
@@ -336,6 +341,11 @@ export async function fetchInventorySnapshot({
                 amount
                 currencyCode
               }
+              variant {
+                product {
+                  title
+                }
+              }
               inventoryLevels(first: 50) {
                 edges {
                   node {
@@ -377,6 +387,7 @@ export async function fetchInventorySnapshot({
 
       const inventoryItemId = extractShopifyGidTail(item.id)
       const sku = item.sku?.trim() || `inventory-item-${inventoryItemId}`
+      const productTitle = item.variant?.product?.title?.trim() || null
 
       for (const levelEdge of item.inventoryLevels.edges) {
         const level = levelEdge.node
@@ -391,6 +402,7 @@ export async function fetchInventorySnapshot({
         items.push({
           inventoryItemId,
           sku,
+          productTitle,
           locationId,
           available: availableQty,
           unitCostAmount: item.unitCost ? Number(item.unitCost.amount) : null,

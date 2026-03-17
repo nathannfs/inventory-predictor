@@ -23,6 +23,7 @@ export type Database = {
           last_shopify_update_at: string | null
           location_id: string
           organization_id: string
+          product_title: string | null
           shop_domain: string | null
           sku: string
           unit_cost_amount: number | null
@@ -37,6 +38,7 @@ export type Database = {
           last_shopify_update_at?: string | null
           location_id: string
           organization_id: string
+          product_title?: string | null
           shop_domain?: string | null
           sku: string
           unit_cost_amount?: number | null
@@ -51,6 +53,7 @@ export type Database = {
           last_shopify_update_at?: string | null
           location_id?: string
           organization_id?: string
+          product_title?: string | null
           shop_domain?: string | null
           sku?: string
           unit_cost_amount?: number | null
@@ -207,6 +210,7 @@ export type Database = {
           created_at: string
           id: string
           organization_id: string
+          product_title: string | null
           reorder_quantity: number | null
           safety_stock: number
           sku: string
@@ -217,6 +221,7 @@ export type Database = {
           created_at?: string
           id?: string
           organization_id: string
+          product_title?: string | null
           reorder_quantity?: number | null
           safety_stock?: number
           sku: string
@@ -227,6 +232,7 @@ export type Database = {
           created_at?: string
           id?: string
           organization_id?: string
+          product_title?: string | null
           reorder_quantity?: number | null
           safety_stock?: number
           sku?: string

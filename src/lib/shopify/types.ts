@@ -9,6 +9,7 @@ export interface ShopifyInventoryItem {
   id: string
   sku: string | null
   tracked: boolean
+  productTitle: string | null
   unitCost: {
     amount: string
     currencyCode: string
@@ -18,6 +19,7 @@ export interface ShopifyInventoryItem {
 export interface ShopifyInventoryLevelSnapshot {
   inventoryItemId: string
   sku: string
+  productTitle: string | null
   locationId: string
   available: number
   unitCostAmount: number | null

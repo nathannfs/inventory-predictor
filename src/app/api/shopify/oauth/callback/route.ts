@@ -96,6 +96,7 @@ export async function GET(request: Request) {
                 shop_domain: shop,
                 inventory_item_id: item.inventoryItemId,
                 sku: item.sku,
+                product_title: item.productTitle,
                 location_id: item.locationId,
                 available: item.available,
                 unit_cost_amount: item.unitCostAmount,
@@ -112,10 +113,11 @@ export async function GET(request: Request) {
           }
 
           const skuSettings = Array.from(
-            new Set(snapshot.map((s) => s.sku)),
-          ).map((sku) => ({
+            new Map(snapshot.map((s) => [s.sku, s])).values(),
+          ).map((s) => ({
             organization_id: state.orgId,
-            sku,
+            sku: s.sku,
+            product_title: s.productTitle,
             supplier_lead_time_days: 7,
             safety_stock: 0,
           }))
