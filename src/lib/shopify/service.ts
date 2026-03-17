@@ -4,6 +4,7 @@ import {
   type ShopifyGraphQLResponse,
   type ShopifyInventoryItem,
   type ShopifyInventoryItemsResponse,
+  type ShopifyInventoryLevelSnapshot,
   type ShopifyOAuthSession,
 } from "@/lib/shopify/types"
 
@@ -219,6 +220,40 @@ interface InventoryItemsQueryData {
   }
 }
 
+interface InventoryLevelNode {
+  location: {
+    id: string
+  } | null
+  quantities: Array<{
+    name: string
+    quantity: number
+  }>
+}
+
+interface InventoryItemsWithLevelsQueryData {
+  inventoryItems: {
+    edges: Array<{
+      cursor: string
+      node: ShopifyInventoryItem & {
+        inventoryLevels: {
+          edges: Array<{
+            node: InventoryLevelNode
+          }>
+        }
+      }
+    }>
+    pageInfo: {
+      hasNextPage: boolean
+      endCursor: string | null
+    }
+  }
+}
+
+function extractShopifyGidTail(gid: string) {
+  const parts = gid.split("/")
+  return parts[parts.length - 1] || gid
+}
+
 export async function fetchInventoryItems({
   shop,
   accessToken,
@@ -268,4 +303,106 @@ export async function fetchInventoryItems({
     items: data.inventoryItems.edges.map((edge) => edge.node),
     pageInfo: data.inventoryItems.pageInfo,
   }
+}
+
+export async function fetchInventorySnapshot({
+  shop,
+  accessToken,
+  pageSize = 100,
+  maxPages = 20,
+}: {
+  shop: string
+  accessToken: string
+  pageSize?: number
+  maxPages?: number
+}): Promise<ShopifyInventoryLevelSnapshot[]> {
+  const items: ShopifyInventoryLevelSnapshot[] = []
+
+  let after: string | undefined
+  let hasNextPage = true
+  let page = 0
+
+  while (hasNextPage && page < maxPages) {
+    const query = `#graphql
+      query InventorySnapshot($first: Int!, $after: String) {
+        inventoryItems(first: $first, after: $after) {
+          edges {
+            cursor
+            node {
+              id
+              sku
+              tracked
+              unitCost {
+                amount
+                currencyCode
+              }
+              inventoryLevels(first: 50) {
+                edges {
+                  node {
+                    location {
+                      id
+                    }
+                    quantities(names: ["available"]) {
+                      name
+                      quantity
+                    }
+                  }
+                }
+              }
+            }
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+        }
+      }
+    `
+
+    const data = await shopifyAdminGraphQL<InventoryItemsWithLevelsQueryData>({
+      shop,
+      accessToken,
+      query,
+      variables: {
+        first: pageSize,
+        after,
+      },
+    })
+
+    for (const edge of data.inventoryItems.edges) {
+      const item = edge.node
+      if (!item.tracked) {
+        continue
+      }
+
+      const inventoryItemId = extractShopifyGidTail(item.id)
+      const sku = item.sku?.trim() || `inventory-item-${inventoryItemId}`
+
+      for (const levelEdge of item.inventoryLevels.edges) {
+        const level = levelEdge.node
+        const locationId = level.location?.id
+          ? extractShopifyGidTail(level.location.id)
+          : "unknown"
+
+        const availableQty =
+          level.quantities.find((entry) => entry.name === "available")
+            ?.quantity || 0
+
+        items.push({
+          inventoryItemId,
+          sku,
+          locationId,
+          available: availableQty,
+          unitCostAmount: item.unitCost ? Number(item.unitCost.amount) : null,
+          unitCostCurrency: item.unitCost?.currencyCode || null,
+        })
+      }
+    }
+
+    hasNextPage = data.inventoryItems.pageInfo.hasNextPage
+    after = data.inventoryItems.pageInfo.endCursor || undefined
+    page += 1
+  }
+
+  return items
 }

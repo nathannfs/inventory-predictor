@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import {
   exchangeOAuthCodeForAccessToken,
+  fetchInventorySnapshot,
   verifyShopifyOAuthCallback,
 } from "@/lib/shopify"
 
@@ -77,8 +78,69 @@ export async function GET(request: Request) {
       throw error
     }
 
+    let initialSyncStatus: "ok" | "skipped" | "failed" = "skipped"
+
+    if (state.orgId) {
+      try {
+        const snapshot = await fetchInventorySnapshot({
+          shop,
+          accessToken: session.accessToken,
+        })
+
+        if (snapshot.length > 0) {
+          const { error: ledgerError } = await supabase
+            .from("inventory_ledger")
+            .upsert(
+              snapshot.map((item) => ({
+                organization_id: state.orgId,
+                shop_domain: shop,
+                inventory_item_id: item.inventoryItemId,
+                sku: item.sku,
+                location_id: item.locationId,
+                available: item.available,
+                unit_cost_amount: item.unitCostAmount,
+                unit_cost_currency: item.unitCostCurrency,
+                last_shopify_update_at: new Date().toISOString(),
+              })),
+              {
+                onConflict: "organization_id,inventory_item_id,location_id",
+              },
+            )
+
+          if (ledgerError) {
+            throw ledgerError
+          }
+
+          const skuSettings = Array.from(
+            new Set(snapshot.map((s) => s.sku)),
+          ).map((sku) => ({
+            organization_id: state.orgId,
+            sku,
+            supplier_lead_time_days: 7,
+            safety_stock: 0,
+          }))
+
+          if (skuSettings.length > 0) {
+            const { error: skuError } = await supabase
+              .from("inventory_sku_settings")
+              .upsert(skuSettings, { onConflict: "organization_id,sku" })
+
+            if (skuError) {
+              throw skuError
+            }
+          }
+        }
+
+        initialSyncStatus = "ok"
+      } catch (syncError) {
+        initialSyncStatus = "failed"
+        console.error("Initial Shopify inventory sync failed:", syncError)
+      }
+    }
+
     const target = new URL("/settings", url.origin)
     target.searchParams.set("shopify", "connected")
+    target.searchParams.set("sync", initialSyncStatus)
 
     return NextResponse.redirect(target)
   } catch (error) {
