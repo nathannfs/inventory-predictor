@@ -15,6 +15,15 @@ export interface ShopifyInventoryItem {
   } | null
 }
 
+export interface ShopifyInventoryLevelSnapshot {
+  inventoryItemId: string
+  sku: string
+  locationId: string
+  available: number
+  unitCostAmount: number | null
+  unitCostCurrency: string | null
+}
+
 export interface ShopifyInventoryItemsResponse {
   items: ShopifyInventoryItem[]
   pageInfo: {

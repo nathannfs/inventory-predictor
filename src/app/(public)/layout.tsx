@@ -17,6 +17,11 @@ export default async function PublicLayout({
   const user = await resolveRequestUser()
 
   if (user) {
+    // Se está logado e tentando acessar (auth), redireciona pra dashboard
+    if (pathname?.startsWith("/(auth)") || pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
+      redirect("/dashboard")
+    }
+
     const organization = await resolveRequestOrganization()
     if (!organization.orgId) {
       if (

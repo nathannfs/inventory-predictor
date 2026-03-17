@@ -14,7 +14,7 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { type ReactNode, useMemo, useState } from "react"
-import { ProfileMenu } from "@/components/layout/profile-menu"
+import { UserProfileWrapper } from "@/components/layout/user-profile-wrapper"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -39,12 +39,6 @@ const navItems: NavItem[] = [
   },
 ]
 
-const profile = {
-  name: "Ana Silva",
-  email: "ana@empresa.com",
-  avatar: "/images/avatar-placeholder.svg",
-}
-
 function findNavItem(
   pathname: string,
   items: NavItem[] = navItems,
@@ -67,7 +61,17 @@ function findNavItem(
   return null
 }
 
-export function PrivateShell({ children }: { children: ReactNode }) {
+export function PrivateShell({
+  children,
+  userId,
+  userName,
+  userEmail,
+}: {
+  children: ReactNode
+  userId?: string
+  userName?: string | null
+  userEmail?: string
+}) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [expandedItems, setExpandedItems] = useState<string[]>([])
@@ -199,11 +203,11 @@ export function PrivateShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="border-t border-border p-3">
-            <ProfileMenu
+            <UserProfileWrapper
               collapsed={collapsed}
-              name={profile.name}
-              email={profile.email}
-              avatar={profile.avatar}
+              userId={userId}
+              userName={userName}
+              userEmail={userEmail}
             />
           </div>
         </div>

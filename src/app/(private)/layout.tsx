@@ -22,5 +22,13 @@ export default async function PrivateLayout({
     redirect("/onboarding")
   }
 
-  return <PrivateShell>{children}</PrivateShell>
+  return (
+    <PrivateShell
+      userId={user.id}
+      userName={user.user_metadata?.full_name ?? null}
+      userEmail={user.email}
+    >
+      {children}
+    </PrivateShell>
+  )
 }

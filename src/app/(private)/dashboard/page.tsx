@@ -19,7 +19,7 @@ export default function DashboardPage() {
     ReorderPointRecommendation[]
   >([])
   const [skuSearch, setSkuSearch] = useState("")
-  const [onlyAtRisk, setOnlyAtRisk] = useState(true)
+  const [onlyAtRisk, setOnlyAtRisk] = useState(false)
 
   const loadRecommendations = useCallback(() => {
     startTransition(async () => {
