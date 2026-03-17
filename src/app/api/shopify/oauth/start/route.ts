@@ -4,7 +4,7 @@ import { buildShopifyOAuthUrl } from "@/lib/shopify"
 
 export const dynamic = "force-dynamic"
 
-const DEFAULT_SCOPES = ["read_inventory"]
+const DEFAULT_SCOPES = ["read_inventory", "read_products"]
 
 function resolveCanonicalAppOrigin(requestUrl: URL) {
   const configuredUrl =
