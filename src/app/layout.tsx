@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 import { Providers } from "@/app/providers"
@@ -20,6 +20,14 @@ export const metadata: Metadata = {
   title: "Inventory Predictor Global",
   description:
     "Global multi-tenant platform for predictive inventory and supplier operations.",
+}
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
 }
 
 export default async function RootLayout({
