@@ -69,6 +69,14 @@ export default function SignInPage() {
             Entrar com email para acessar a área privada.
           </p>
         </div>
+        <div className="mt-6 rounded-md border border-border bg-muted/40 p-4 text-sm">
+          <p className="font-medium text-foreground">Conta de demonstração</p>
+          <p className="mt-1 text-muted-foreground">
+            Entre com visitante@nathannfs.com e a senha estoque2026 para ver uma
+            loja com 12 SKUs, 90 dias de venda e o ponto de recompra calculado.
+          </p>
+        </div>
+
         <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
