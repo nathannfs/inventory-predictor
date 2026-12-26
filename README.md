@@ -91,3 +91,7 @@ Next.js 16 (App Router), React 19, PostgreSQL with Drizzle, Better Auth, Tailwin
 - Sales from before the connection are not imported, so a new store needs about four weeks before the forecast can be tested.
 - No seasonality: a product that only sells at Christmas will be forecast badly.
 - One person per account and one Shopify store per account.
+
+## License
+
+[MIT](LICENSE).
