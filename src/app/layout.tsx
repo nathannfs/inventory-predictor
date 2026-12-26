@@ -1,55 +1,24 @@
-import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import type { ReactNode } from "react"
-import { Providers } from "@/app/providers"
-import { resolveRequestOrganization } from "@/lib/supabase/server"
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
 import "./globals.css"
-import { cn } from "@/lib/utils"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-})
+import { Toaster } from "@/components/ui/sonner"
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-})
+const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Inventory Predictor Global",
-  description:
-    "Global multi-tenant platform for predictive inventory and supplier operations.",
+	title: "Inventory Predictor | O que comprar antes de faltar",
+	description:
+		"Lê o estoque e as vendas da loja e diz o que comprar, quanto e até quando.",
 }
 
-export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
-  ],
-}
-
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: ReactNode
-}>) {
-  const organization = await resolveRequestOrganization()
-
-  return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <body
-        data-org-id={organization.orgId ?? undefined}
-        data-org-subdomain={organization.orgSubdomain ?? undefined}
-        className={cn(
-          geistSans.variable,
-          geistMono.variable,
-          "min-h-screen bg-background text-foreground antialiased",
-        )}
-      >
-        <Providers organization={organization}>{children}</Providers>
-      </body>
-    </html>
-  )
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+	return (
+		<html lang="pt-BR">
+			<body className={inter.className}>
+				{children}
+				<Toaster theme="light" position="top-center" />
+			</body>
+		</html>
+	)
 }

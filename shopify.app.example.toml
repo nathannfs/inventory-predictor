@@ -1,0 +1,18 @@
+# Copy to shopify.app.toml, fill in the client id and run `shopify app deploy`.
+name = "Inventory Predictor"
+client_id = ""
+application_url = "https://your-address"
+embedded = false
+
+[access_scopes]
+scopes = "read_inventory,read_orders,read_products"
+
+[auth]
+redirect_urls = ["https://your-address/api/shopify/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+[[webhooks.subscriptions]]
+topics = ["inventory_levels/update", "orders/create"]
+uri = "/api/shopify/webhooks"

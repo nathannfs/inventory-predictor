@@ -1,21 +1,24 @@
-import type { ReactNode } from "react"
-import { tv } from "tailwind-variants"
+"use client"
+
+import type * as React from "react"
+import * as LabelPrimitive from "@radix-ui/react-label"
+
 import { cn } from "@/lib/utils"
 
-const labelVariants = tv({
-  base: "mb-1.5 block text-sm font-medium text-foreground",
-})
-
-export interface LabelProps {
-  htmlFor: string
-  children: ReactNode
-  className?: string
+function Label({
+	className,
+	...props
+}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+	return (
+		<LabelPrimitive.Root
+			data-slot="label"
+			className={cn(
+				"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+				className,
+			)}
+			{...props}
+		/>
+	)
 }
 
-export function Label({ className, htmlFor, children }: LabelProps) {
-  return (
-    <label htmlFor={htmlFor} className={cn(labelVariants(), className)}>
-      {children}
-    </label>
-  )
-}
+export { Label }

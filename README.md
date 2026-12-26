@@ -1,253 +1,93 @@
-# Inventory Predictor Global
+# Inventory Predictor
 
-Plataforma SaaS multi-tenant para previsao de inventario global com Next.js (App Router), TypeScript, Supabase e React Query.
+Tells a small shop what to buy today, how much, and how long it can wait. It looks at how fast each product sells, how long the supplier takes and what is already on the way, then shows the arithmetic behind each answer.
 
-Este README foi escrito para ser consumido por humanos e por IA: ele descreve com precisão o que existe hoje no template, o que é mock, o que está pronto para produção e o que ainda precisa ser desenvolvido.
+**Live demo: [estoque.nathannfs.com](https://estoque.nathannfs.com)** (in Portuguese). On the sign-in page, "Entrar como visitante" opens an invented clothing shop with twelve products and three months of sales, no sign-up. It goes back to the start every day.
 
-## 1) Resumo Executivo
+![Daily sales of one product, the days it was out of stock and the arithmetic of the next order](docs/product-desktop.png)
 
-- Objetivo do template: acelerar início de um SaaS com arquitetura por features, design system próprio e fluxo CRUD de referência.
-- Status geral: base sólida de frontend + estrutura de features pronta; backend real (auth/DB) ainda não integrado nas telas principais.
-- Público ideal: times que querem um starter opinativo e já organizando código por domínio.
+The formula fits in one line. Most of the work is in feeding it honest numbers.
 
-## 2) Stack Atual
+## The arithmetic
 
-### Framework e linguagem
-
-- Next.js 16.1.6 (App Router)
-- React 19.2.3
-- TypeScript (strict)
-
-### UI e experiência
-
-- Tailwind CSS v4
-- tailwind-variants + tailwind-merge
-- Lucide React (ícones)
-- next-themes (tema light/dark/system)
-- Sonner (toasts)
-
-### Dados e validação
-
-- Supabase SSR client (`@supabase/ssr`) + `@supabase/supabase-js`
-- TanStack React Query v5
-- Zod
-- React Hook Form + `@hookform/resolvers`
-- nuqs (estado via URL)
-- date-fns
-
-### Qualidade
-
-- Biome (lint + format)
-- Scripts:
-  - `pnpm dev`
-  - `pnpm build`
-  - `pnpm lint`
-  - `pnpm format`
-
-## 3) Estrutura Real do Projeto
-
-```txt
-src/
-  app/
-    (public)/
-      (auth)/
-        sign-in/page.tsx
-        sign-up/page.tsx
-      layout.tsx
-      page.tsx
-    (private)/
-      dashboard/page.tsx
-      example/page.tsx
-      products/page.tsx
-      profile/page.tsx
-      settings/page.tsx
-      layout.tsx
-    globals.css
-    layout.tsx
-    providers.tsx
-  components/
-    layout/
-      private-shell.tsx
-      profile-menu.tsx
-      theme-toggle.tsx
-    ui/
-      button.tsx
-      dialog.tsx
-      dropdown-menu.tsx
-      input.tsx
-      label.tsx
-      password-input.tsx
-      separator.tsx
-      slot.tsx
-      switch.tsx
-      table.tsx
-      tooltip.tsx
-  features/
-    _template/
-      README.md
-      actions.ts
-      schema.ts
-      hooks/use-[entity].ts
-      types/index.ts
-      components/[entity]-*.tsx
-    products/
-      actions.ts
-      schema.ts
-      hooks/use-products.ts
-      types/index.ts
-      components/product-*.tsx
-  hooks/
-    use-toast.ts
-  lib/
-    supabase/
-      client.ts
-      server.ts
-      types.ts
-    utils.ts
-  utils/
-    formatters.ts
+```
+reorder point = sales per day × supplier days + safety stock
+suggestion    = sales per day × (supplier days + days to cover) + safety stock − (on hand + ordered)
 ```
 
-## 4) O Que Já Está Pronto
+An order is suggested when on hand plus ordered falls to the reorder point, rounded up to whole boxes. It is all in [`src/lib/forecast.ts`](src/lib/forecast.ts), with no database and no framework.
 
-### 4.1 Layout e navegação privada
+**A day without stock is not a day without demand.** An empty shelf sells zero, and counting that zero makes the forecast shrink, so the shop orders less and runs out again. Those days stay out of the average. They are the pink bars above.
 
-- Shell privada com:
-  - Sidebar colapsável
-  - Itens com subitens
-  - Breadcrumb gerado a partir de `navItems` (sem mapa manual separado)
-  - Header com toggle do tema
-  - Menu de perfil com links
-- Área de conteúdo privada com padding e scroll estáveis.
+**What was ordered counts as stock.** Otherwise the same purchase is suggested again every morning until the truck arrives.
 
-### 4.2 Design system base
+**Eight whole weeks.** A window that is not a multiple of seven counts some weekdays more than others. Today is left out too, because it is not over.
 
-Componentes reutilizáveis funcionando:
+**The slack comes from the sales themselves.** A product that sells two every day needs less safety stock than one that sells zero or four, even though the average is the same. The shop can type its own number instead.
 
-- `Button` com variantes (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`)
-- `Input`, `Label`, `Switch`, `Tooltip`
-- `Dialog` custom com:
-  - Fechamento por `Esc` e clique fora
-  - Estrutura `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`
-  - `overflow-y-auto` para conteúdo longo
-- `DropdownMenu` custom com trigger/content/item/separator
-- `Table` com exports granulares
-- `PasswordInput` com mostrar/esconder senha
+**The forecast is put to the test on screen.** The app hides the last two weeks, forecasts them with what came before and shows the miss. The demo data is invented, so its error says nothing about a real shop.
 
-### 4.3 Tema e providers
+## Reading a Shopify store
 
-- `ThemeProvider` com `system` por padrão
-- `QueryClientProvider` com defaults (`staleTime`, `refetchOnWindowFocus`)
-- `Toaster` global
-- Tokens semânticos de tema em `globals.css`
+```mermaid
+flowchart LR
+    S[Shopify] -- "stock level changed" --> W["POST /api/shopify/webhooks"]
+    S -- "new order" --> W
+    W --> V{Signature valid?}
+    V -- no --> X[401]
+    V -- yes --> T["One transaction:<br/>save the delivery id<br/>and apply the change"]
+    T --> D[(Postgres)]
+```
 
-### 4.4 Feature de referência (products)
+- **Repeated deliveries.** The delivery id is saved in the same transaction as the change. A repeat finds the id and stops. A failure undoes both, so the next attempt still works.
+- **Late deliveries.** Each level carries the time Shopify reported it, and an older number never replaces a newer one.
+- **Connecting a store.** A random value in a cookie proves that the same browser started the connection. The account comes from the session, never from the URL.
+- **The access token** is stored encrypted with AES-256-GCM.
 
-- Estrutura completa de feature (`schema`, `types`, `actions`, `hooks`, `components`)
-- CRUD completo no frontend
-- React Query com optimistic update + rollback + invalidation
-- Formulário com Zod + RHF
-- Formatação de moeda/telefone
-- Grid/tabela + dialogs de criar/editar/deletar
+The rules are in [`src/api/shopify-service.ts`](src/api/shopify-service.ts).
 
-## 5) O Que Está Parcial / Mock
+## Bugs that shaped it
 
-### 5.1 Auth de tela
+An earlier version had these, and each one now has a test or cannot be written anymore:
 
-- Páginas `sign-in` e `sign-up` são UI pronta, porém sem integração real de autenticação.
-- Não existe fluxo real de login/logout/registro nas páginas públicas.
+- The account id came from a request header, so anyone could type another one and read that shop's stock.
+- A stock update from Shopify replaced the product's SKU with a generic code, which cut it off from its sales history.
+- Nothing saved new sales. The forecast only worked with the sample data.
+- A product with zero units showed no "days left" at all, because zero was treated as missing.
+- Reconnecting a store reset every lead time the person had typed.
 
-### 5.2 Proteção de rotas privadas
+## Run it
 
-- Grupo `(private)` é apenas organização de rotas.
-- Não há middleware nem guard server-side bloqueando acesso de usuário não autenticado.
+You need Node 22, pnpm and Docker.
 
-### 5.3 Feature products
-
-- `actions.ts` usa ações mockadas com delay (sem persistência em banco).
-- `use-products.ts` usa lista mock local (`MOCK_PRODUCTS`).
-
-### 5.4 Tipagem do banco
-
-- `src/lib/supabase/types.ts` está genérico (`Record<string, unknown>`), não é schema real gerado do Supabase.
-
-## 6) O Que Ainda Não Tem
-
-- Testes automatizados (unit/integration/e2e)
-- Pipeline de CI configurado no repositório
-- Página `/docs` (a landing possui link para `/docs`, mas a rota não existe)
-- `.env.example` com variáveis documentadas
-- Gestão de sessão completa (refresh/logout/expiração) no app
-- RBAC/permissões por papel
-- Observabilidade (Sentry, logs estruturados, métricas)
-
-## 7) Pronto Para Produção vs Pronto Para Desenvolvimento
-
-### Pronto para produção (com baixo risco)
-
-- Base visual, componentes de UI e layout
-- Organização por features
-- Estrutura de providers e padrão de hooks
-- Fluxo técnico para formulários e validação
-
-### Pronto para desenvolvimento (mas não produção direta)
-
-- Auth pages
-- Produtos CRUD (atualmente mock)
-- Supabase types (placeholder)
-- Segurança de rotas
-
-## 8) Fluxo Recomendado Para Evoluir Este Template
-
-1. Integrar autenticação real (Supabase Auth) em `sign-in`/`sign-up`.
-2. Implementar proteção de rota (middleware + checagem server-side no layout privado).
-3. Substituir mocks de `products` por queries/mutations reais no Supabase.
-4. Gerar tipagem real do banco em `src/lib/supabase/types.ts`.
-5. Criar `.env.example` e validação de env na inicialização.
-6. Adicionar testes (ex.: Vitest + Testing Library + Playwright).
-7. Ajustar landing (`/docs`) ou remover link quebrado.
-8. Configurar CI (lint + build + testes) no PR.
-
-## 9) Convenções e Decisões Importantes
-
-- Arquitetura por feature em `src/features/[feature]`.
-- Mutações via server actions.
-- Leitura e cache via React Query.
-- Validação de entrada via Zod.
-- Componentes de UI próprios (sem dependência de kit externo pronto).
-- Tokens semânticos de tema (evitar cores hardcoded para suportar dark/light).
-
-## 10) Limitações Técnicas Conhecidas
-
-- `src/features/_template` contém placeholders e está excluída do `tsconfig` (`exclude: ["src/features/_template"]`), portanto serve como blueprint e não como código executável.
-- Alguns textos da landing e exemplos são demonstrativos e não representam estado final de produto.
-
-## 11) Como Rodar
-
-```bash
+```sh
 pnpm install
-pnpm dev
+cp .env.example .env      # fill in BETTER_AUTH_SECRET
+docker compose up -d
+pnpm db:migrate
+pnpm dev                  # http://localhost:3000
 ```
 
-Checks de qualidade:
+Create an account and press "Carregar loja de exemplo", or set the three `DEMO_` variables and run `pnpm db:seed` to get the visitor account.
 
-```bash
-pnpm format
+```sh
+pnpm test                 # forecast, orders, Shopify deliveries, isolation between accounts
+pnpm typecheck
 pnpm lint
-pnpm build
 ```
 
-## 12) Para Avaliação por IA
+The tests use the same Postgres and **erase its data**. To keep yours, point `TEST_DATABASE_URL` at another database.
 
-Se você quiser avaliar rapidamente se este template serve para seu cenário, use este checklist:
+To connect a store, create a Shopify app, fill in the two `SHOPIFY_` variables and use [`shopify.app.example.toml`](shopify.app.example.toml) for the scopes and webhooks.
 
-- Precisa de starter com arquitetura por features? -> Sim, pronto.
-- Precisa de auth/DB prontos em produção sem mexer? -> Não, ainda falta integração real.
-- Precisa de UI base madura para dashboard SaaS? -> Sim.
-- Quer evoluir rápido para MVP com padrões organizados? -> Sim.
-- Quer projeto enterprise já com testes + CI + observabilidade? -> Ainda não.
+## Stack
 
----
+Next.js 16 (App Router), React 19, PostgreSQL with Drizzle, Better Auth, Tailwind, Vitest and Biome.
 
-Se o foco for produtividade de frontend com base arquitetural sólida, este template já entrega bastante.
-Se o foco for backend/auth/segurança prontos de fábrica, ele precisa de uma etapa de hardening antes de produção.
+## What is not here
+
+- The Shopify side is tested with signed requests and made-up replies, not with a real store.
+- Canceled orders and refunds are not subtracted from the sales.
+- Sales from before the connection are not imported, so a new store needs about four weeks before the forecast can be tested.
+- No seasonality: a product that only sells at Christmas will be forecast badly.
+- One person per account and one Shopify store per account.

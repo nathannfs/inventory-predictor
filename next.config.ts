@@ -1,9 +1,7 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
-  skipProxyUrlNormalize: true,
+	/* config options here */
 }
 
 export default nextConfig
