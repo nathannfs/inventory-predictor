@@ -2,7 +2,7 @@
 
 Tells a small shop what to buy today, how much, and how long it can wait. It looks at how fast each product sells, how long the supplier takes and what is already on the way, then shows the arithmetic behind each answer.
 
-**Live demo: [estoque.nathannfs.com](https://estoque.nathannfs.com)** (in Portuguese). On the sign-in page, "Entrar como visitante" opens an invented clothing shop with twelve products and three months of sales, no sign-up. It goes back to the start every day.
+**Live demo: [inventory.nathannfs.com](https://inventory.nathannfs.com)** (in Portuguese). On the sign-in page, "Entrar como visitante" opens an invented clothing shop with twelve products and three months of sales, no sign-up. It goes back to the start every day.
 
 ![Daily sales of one product, the days it was out of stock and the arithmetic of the next order](docs/product-desktop.png)
 
